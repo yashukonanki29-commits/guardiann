@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guardian</title>
+<meta name="description" content="See someone's camera and location, only when they say yes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="wrap"><b>Guardian</b><span id="who" class="soft"></span><button id="signout" class="text" hidden>Sign out</button></header>
+<noscript><p class="wrap">Guardian needs JavaScript turned on.</p></noscript>
+
+<main id="welcome" hidden>
+  <div class="hero"><div class="wrap split">
+    <div>
+      <h1>Look out for each other, only with a yes</h1>
+      <p class="lead">Two people register with their email. One asks. The other decides whether to share their camera, microphone or location, and can stop at any time.</p>
+      <form id="login" class="card">
+        <div id="step1">
+          <label for="email">Your email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+          <button class="btn main">Get my code</button>
+        </div>
+        <div id="step2" hidden>
+          <p id="testcode" class="test"></p>
+          <label for="code">6-digit code</label>
+          <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <div id="namebox" hidden><label for="name">You’re new here. What’s your name?</label><input id="name" autocomplete="name" maxlength="40"></div>
+          <button class="btn main">Continue</button>
+          <button type="button" id="back" class="text">Use another email</button>
+        </div>
+        <p class="error" role="alert"></p>
+      </form>
+    </div>
+    <svg viewBox="0 0 520 480" role="img" aria-label="Two phones side by side. One shares its camera and shows a Stop button, the other shows the shared picture.">
+      <ellipse cx="260" cy="452" rx="230" ry="14" fill="#000" opacity=".12"/>
+      <g transform="rotate(-5 150 240)">
+        <rect x="46" y="50" width="204" height="394" rx="30" fill="#1c1a17"/><rect x="56" y="60" width="184" height="374" rx="21" fill="#fff"/>
+        <text x="74" y="106" class="t1">Sam wants to</text><text x="74" y="128" class="t1">see your phone</text>
+        <g class="t2"><text x="74" y="174">Camera</text><text x="74" y="218">Location</text><text x="74" y="262">Microphone</text></g>
+        <g><rect x="180" y="156" width="42" height="25" rx="12.5" fill="#1d7a4c"/><circle cx="209" cy="168.5" r="9" fill="#fff"/><rect x="180" y="200" width="42" height="25" rx="12.500" fill="#1d7a4c"/><circle cx="209" cy="212.500" r="9" fill="#fff"/><rect x="180" y="244" width="42" height="25" rx="12.500" fill="#c9c4ba"/><circle cx="193" cy="256.500" r="9" fill="#fff"/></g>
+        <rect x="74" y="306" width="148" height="44" rx="10" fill="#1c1a17"/><text x="148" y="334" text-anchor="middle" class="t3">Allow</text>
+        <rect x="74" y="360" width="148" height="44" rx="10" fill="none" stroke="#1c1a17" stroke-width="2"/><text x="148" y="388" text-anchor="middle" class="t2">No thanks</text>
+      </g>
+      <g transform="rotate(5 370 240)">
+        <rect x="272" y="50" width="204" height="394" rx="30" fill="#1c1a17"/><rect x="282" y="60" width="184" height="374" rx="21" fill="#a9d8ee"/>
+        <path d="M282 300c50-40 100-10 184-46v159a21 21 0 0 1-21 21H303a21 21 0 0 1-21-21z" fill="#6fb58a"/>
+        <circle cx="430" cy="122" r="20" fill="#fff4c9"/>
+        <path d="M306 434c0-74 30-104 68-104s68 30 68 104z" fill="#d8432e"/><path d="M408 342c22 14 34 44 34 92h-30c4-40 4-68-4-92z" fill="#b13322"/>
+        <path d="M358 306h32v32c-8 12-24 12-32 0z" fill="#b9774f"/><circle cx="374" cy="270" r="44" fill="#d1906a"/>
+        <path d="M330 270c-6-44 18-62 46-62s50 18 42 62c-8-20-20-30-34-32-18 8-40 8-54 32z" fill="#33231b"/>
+        <circle cx="359" cy="274" r="4" fill="#33231b"/><circle cx="391" cy="274" r="4" fill="#33231b"/><path d="M360 290c8 9 20 9 28 0" fill="none" stroke="#33231b" stroke-width="4" stroke-linecap="round"/>
+        <rect x="298" y="78" width="62" height="28" rx="14" fill="#c22a1c"/><text x="329" y="97" text-anchor="middle" class="t4">Live</text>
+      </g>
+    </svg>
+  </div></div>
+  <section class="wrap three">
+    <div><h2>You choose what’s shared</h2><p>Allow camera, microphone or location, for each person.</p></div>
+    <div><h2>You see who’s watching</h2><p>Their name shows on your phone, with a Stop button.</p></div>
+    <div><h2>It ends when you say so</h2><p>Stop or close the page, and their view ends.</p></div>
+  </section>
+</main>
+
+<main id="home" class="wrap" hidden>
+  <div id="livebar" hidden><div><strong id="livetext"></strong><span id="livewho" aria-live="polite"></span></div>
+    <video id="self" autoplay muted playsinline></video><button id="flip" class="btn">Flip camera</button><button id="stop" class="btn main">Stop sharing</button></div>
+  <p id="offline" class="notice" hidden>Connection lost. Reconnecting…</p>
+  <p id="msg" class="notice" role="status" hidden></p>
+  <div id="alerts" aria-live="assertive"></div>
+  <section id="viewer" hidden aria-label="Live view">
+    <div class="row"><h2 id="vname"></h2><button id="vclose" class="btn">Close</button></div>
+    <div id="vstage"><video id="remote" autoplay playsinline muted></video><p id="vstatus"></p></div>
+    <button id="unmute" class="btn" hidden>Turn sound on</button>
+    <p id="vloc"></p>
+  </section>
+  <div class="cols">
+    <section>
+      <h1>My phone</h1>
+      <div class="btns"><button id="golive" class="btn main">Start sharing</button><button id="sos" class="btn red">Send SOS</button></div>
+      <p class="soft small">SOS shows on your people’s Guardian page. It doesn’t call emergency services.</p>
+      <h2>Who can see me</h2><div id="incoming"></div>
+    </section>
+    <section>
+      <h1>People I look out for</h1>
+      <form id="add"><label for="addemail">Ask to see someone’s phone</label><div class="inline"><input id="addemail" type="email" placeholder="their@email.com" autocomplete="off" required><button class="btn main">Ask</button></div><p class="error" role="alert"></p></form>
+      <div id="outgoing"></div>
+    </section>
+  </div>
+  <details id="danger"><summary>Delete my account</summary><form id="del"><label for="delemail">This removes your email, name and every connection. It can’t be undone. Type your email to confirm.</label><div class="inline"><input id="delemail" type="email" placeholder="name@example.com" autocomplete="off" required><button class="btn red">Delete</button></div><p class="error" role="alert"></p></form></details>
+</main>
+
+<dialog id="livedlg" aria-labelledby="livetitle"><form id="liveform"><h2 id="livetitle">What do you want to share now?</h2>
+  <label class="check"><input type="checkbox" id="k-camera" checked> Camera</label><label class="check"><input type="checkbox" id="k-location" checked> Location</label><label class="check"><input type="checkbox" id="k-mic"> Microphone</label>
+  <p class="soft small">Each person sees only what you allowed them. Keep this page open while you share.</p><p class="error" role="alert"></p>
+  <div class="btns"><button class="btn main">Start sharing</button><button type="button" id="livecancel" class="btn">Cancel</button></div></form></dialog>
+<dialog id="sosdlg" aria-labelledby="sostitle"><h2 id="sostitle">Send an SOS to your people?</h2><p>It includes where you are, for the people you allowed to see your location. If you’re in danger, call your local emergency number first.</p><p class="error" role="alert"></p>
+  <div class="btns"><button id="sosyes" class="btn red">Send SOS</button><button id="sosno" class="btn">Cancel</button></div></dialog>
+</body>
+</html>

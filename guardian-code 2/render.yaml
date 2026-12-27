@@ -1,0 +1,22 @@
+# Tells Render how to run Guardian. You don't need to edit this.
+services:
+  - type: web
+    name: guardian
+    runtime: node
+    plan: free
+    buildCommand: "npm install"
+    startCommand: "npm start"
+    envVars:
+      - key: HOST
+        value: 0.0.0.0          # listen for visitors from the internet
+      - key: HTTPS
+        value: "1"              # the web address is secure (https)
+      # You add these in the Render dashboard after making the free accounts:
+      - key: BREVO_API_KEY
+        sync: false             # the secret key from Brevo (sends the codes by email)
+      - key: MAIL_FROM
+        sync: false             # the email address you verified in Brevo
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false             # from Upstash (free storage, so nobody is logged out on restart)
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false             # from Upstash
